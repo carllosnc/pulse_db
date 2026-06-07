@@ -1,29 +1,17 @@
 # v1.0 Backlog
 
-**Current version:** `0.0.1` | **Target:** `1.0.0`
+**Current version:** `0.0.3` | **Target:** `1.0.0`
 
 ---
 
-## 1. Typed error handling
+## ~~1. Typed error handling~~ _(done in v0.0.2)_
 **Priority:** Critical | **Area:** Core | **Effort:** Medium
 
-Wrap raw `SqliteException` and `StateError` into a typed exception hierarchy:
-
-```
-PulseDbException (base)
-├── PulseDbClosedException       (db used after close)
-├── PulseDbConstraintException   (UNIQUE, FK violations)
-├── PulseDbSchemaException       (table/column not found)
-└── PulseDbTransactionException  (nested tx, rollback, failed commit)
-```
-
-All public methods (`insert`, `update`, `delete`, `query`, `watch`, `transaction`) must only throw these typed exceptions so callers can catch specific failures.
-
-**Files:** `lib/src/exceptions.dart` (new), `lib/src/database.dart` (modify)
+Wrap raw `SqliteException` and `StateError` into a typed exception hierarchy.
 
 ---
 
-## 2. Async query offloading
+## ~~2. Async query offloading~~ _(done)_
 **Priority:** High | **Area:** Performance | **Effort:** Large
 
 All `PulseDb` queries currently run synchronously on the main isolate. For large datasets this blocks the UI thread, especially during `watch()` emissions (every insert triggers a full `SELECT *`).
@@ -41,7 +29,7 @@ Or make the primary API async by default, with `querySync()` for known-hot paths
 
 ---
 
-## 3. Watch pagination & streaming
+## ~~3. Watch pagination & streaming~~ _(done)_
 **Priority:** High | **Area:** API | **Effort:** Medium
 
 `watch()` currently does `SELECT * FROM table` on every change with no limit/offset. A single insert re-queries the entire table.
@@ -55,20 +43,14 @@ Add:
 
 ---
 
-## 4. Bulk operations
+## ~~4. Bulk operations~~ _(done)_
 **Priority:** Medium | **Area:** API | **Effort:** Small
 
-Add to `PulseDb` and `Repository<T>`:
-
-- `insertAll(List<Map>)` / `insertAll(List<T>)` — single INSERT with multiple rows, wrapped in a transaction
-- `updateAll(...)` — batch update by list of IDs
-- `upsert(table, data, conflictColumn)` — `INSERT OR REPLACE` / `INSERT ... ON CONFLICT DO UPDATE`
-
-**Files:** `lib/src/database.dart`, `lib/src/repository.dart` (modify)
+Add to `PulseDb` and `Repository<T>`: `insertAll`, `updateAll`, `upsert`.
 
 ---
 
-## 5. Migration improvements
+## ~~5. Migration improvements~~ _(done)_
 **Priority:** Medium | **Area:** API | **Effort:** Medium
 
 - **Down migrations** — optional `Migration.down` for rollback
@@ -80,7 +62,7 @@ Add to `PulseDb` and `Repository<T>`:
 
 ---
 
-## 6. dartdoc on all public APIs
+## ~~6. dartdoc on all public APIs~~ _(done)_
 **Priority:** High | **Area:** Documentation | **Effort:** Large
 
 Every public class, method, parameter, and return type needs a dartdoc comment. Currently zero public APIs are documented. This blocks `pub publish` without warnings.
@@ -89,21 +71,14 @@ Every public class, method, parameter, and return type needs a dartdoc comment. 
 
 ---
 
-## 7. ObservableList tests
+## ~~7. ObservableList tests~~ _(done)_
 **Priority:** High | **Area:** Testing | **Effort:** Small
 
-`ObservableList` was added with zero dedicated tests. Needed:
-
-- `isLoading` starts `true`, flips to `false` on first value set
-- `isEmpty` returns `false` while loading, correct value after loaded
-- `.repo` accessor returns the correct repository
-- Extends `ValueNotifier` — listeners fire when value changes
-
-**Files:** `test/observable_list_test.dart` (new)
+10 dedicated tests for `isLoading`, `isEmpty`, `.repo`, and `ValueNotifier` behavior.
 
 ---
 
-## 8. Stress & large-dataset tests
+## ~~8. Stress & large-dataset tests~~ _(done)_
 **Priority:** Medium | **Area:** Testing | **Effort:** Medium
 
 - **10k rows** — bulk insert, verify `watch()` emission time under threshold
@@ -115,7 +90,7 @@ Every public class, method, parameter, and return type needs a dartdoc comment. 
 
 ---
 
-## 9. Error recovery in mixin
+## ~~9. Error recovery in mixin~~ _(done)_
 **Priority:** Medium | **Area:** Lifecycle | **Effort:** Small
 
 The mixin's `initDb()` and `use()` have no error handling — a failed DB open crashes the widget. Add:
@@ -132,7 +107,7 @@ if (initError != null) return Text('Error: $initError');
 
 ---
 
-## 10. Concurrent access guard
+## ~~10. Concurrent access guard~~ _(done)_
 **Priority:** Low | **Area:** Core | **Effort:** Small
 
 SQLite doesn't support concurrent writes from multiple processes on the same file. Use an advisory lock file (`.db.lock`) to detect and reject double-opening cleanly.
@@ -158,7 +133,7 @@ SQLite doesn't support concurrent writes from multiple processes on the same fil
 - [ ] Add `repository` URL to `pubspec.yaml`
 - [ ] `dart doc` — no warnings
 - [ ] `dart pub publish --dry-run` — passes
-- [ ] Add `CHANGELOG.md`
+- [x] Add `CHANGELOG.md`
 - [ ] Add `LICENSE` file
 - [ ] Bump version to `1.0.0`
 
@@ -168,17 +143,17 @@ SQLite doesn't support concurrent writes from multiple processes on the same fil
 
 ## Quick reference
 
-| # | Item | Priority | Effort | Quick win? |
-|---|------|----------|--------|------------|
-| 1 | Typed error handling | Critical | Medium | |
-| 2 | Async query offloading | High | Large | |
-| 3 | Watch pagination / streaming | High | Medium | |
-| 4 | Bulk operations | Medium | Small | ✓ |
-| 5 | Migration improvements | Medium | Medium | |
-| 6 | dartdoc on all public APIs | High | Large | |
-| 7 | ObservableList tests | High | Small | ✓ |
-| 8 | Stress & large-dataset tests | Medium | Medium | |
-| 9 | Error recovery in mixin | Medium | Small | ✓ |
-| 10 | Concurrent access guard | Low | Small | ✓ |
-| 11 | Split Flutter vs Dart core | Low | Medium | |
-| 12 | pub.dev release checklist | Medium | Small | ✓ |
+| # | Item | Priority | Effort | Quick win? | Status |
+|---|------|----------|--------|------------|--------|
+| 1 | Typed error handling | Critical | Medium | | ✅ v0.0.2 |
+| 2 | Async query offloading | High | Large | | ✅ v0.0.3 |
+| 3 | Watch pagination / streaming | High | Medium | | ✅ v0.0.3 |
+| 4 | Bulk operations | Medium | Small | ✓ | ✅ |
+| 5 | Migration improvements | Medium | Medium | | ✅ v0.0.3 |
+| 6 | dartdoc on all public APIs | High | Large | | ✅ v0.0.3 |
+| 7 | ObservableList tests | High | Small | ✓ | ✅ |
+| 8 | Stress & large-dataset tests | Medium | Medium | | ✅ v0.0.3 |
+| 9 | Error recovery in mixin | Medium | Small | ✓ | ✅ v0.0.3 |
+| 10 | Concurrent access guard | Low | Small | ✓ | ✅ v0.0.3 |
+| 11 | Split Flutter vs Dart core | Low | Medium | | |
+| 12 | pub.dev release checklist | Medium | Small | ✓ | |

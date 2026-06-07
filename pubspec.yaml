@@ -1,7 +1,6 @@
 name: pulse_db
 description: "Reactive SQLite database for Flutter — streams on every table change."
-version: 0.0.2
-homepage:
+version: 0.0.3
 
 environment:
   sdk: ^3.12.0

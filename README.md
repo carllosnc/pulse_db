@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/carllosnc/pulse_db/actions/workflows/ci.yml/badge.svg)](https://github.com/carllosnc/pulse_db/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%5E3.12.0-blue?logo=flutter)](https://flutter.dev)
-[![Status](https://img.shields.io/badge/status-alpha-yellow)](BACKLOG.md)
+[![Status](https://img.shields.io/badge/status-beta-yellow)](BACKLOG.md)
 
 Lightweight SQLite wrapper for Flutter with reactive queries and a type-safe schema builder.
 
@@ -10,26 +10,31 @@ See [BACKLOG.md](BACKLOG.md) for full details on planned features and developmen
 
 ## Backlog
 - ✅ 1. Typed error handling
-- ⬜ 2. Async query offloading
-- ⬜ 3. Watch pagination & streaming
-- ⬜ 4. Bulk operations
-- ⬜ 5. Migration improvements
-- ⬜ 6. dartdoc on all public APIs
-- ⬜ 7. ObservableList tests
-- ⬜ 8. Stress & large-dataset tests
-- ⬜ 9. Error recovery in mixin
-- ⬜ 10. Concurrent access guard
+- ✅ 2. Async query offloading
+- ✅ 3. Watch pagination & streaming
+- ✅ 4. Bulk operations
+- ✅ 5. Migration improvements
+- ✅ 6. dartdoc on all public APIs
+- ✅ 7. ObservableList tests
+- ✅ 8. Stress & large-dataset tests
+- ✅ 9. Error recovery in mixin
+- ✅ 10. Concurrent access guard
 - ⬜ 11. Split Flutter vs Dart core
 - ⬜ 12. pub.dev release checklist
 
 ## Features
 
 - **Reactive streams** — `watch(table)` and `watchQuery(sql)` emit fresh results on every insert/update/delete
+- **Paginated streams** — `watchCursor(table, {limit, offset})` for paginated reactive queries
+- **Isolate offloading** — `db.compute((db) => ...)` runs queries on a separate isolate, keeping the UI thread free
+- **Bulk operations** — `insertAll`, `updateAll`, `upsert` for batch writes
+- **Typed exceptions** — Full `PulseDbException` hierarchy (`PulseDbConstraintException`, `PulseDbSchemaException`, etc.)
 - **Type-safe schema** — `TableDef`, `Col`, and helpers like `integer()`, `text()`, `real()`, `blob()` with chainable modifiers (`primaryKey()`, `required()`, `defaultTo()`, `autoIncrement()`)
 - **Typed repository** — `Repository<T>` base class with `insert`, `get`, `update`, `delete`, `deleteWhere`, `watch`, `watchWhere`; plus `MapRepository` for map-based usage with no model class
-- **Lifecycle mixin** — `PulseDbMixin` with `initDb`, `observe()`, `autoObserve()`, and auto-dispose. `ObservableList` provides `.isLoading`, `.isEmpty`, `.repo` — no `dbReady` checks needed
+- **Lifecycle mixin** — `PulseDbMixin` with `initDb`, `observe()`, `autoObserve()`, error recovery (`initError`, `onError`), and auto-dispose. `ObservableList` provides `.isLoading`, `.isEmpty`, `.repo` — no `dbReady` checks needed
 - **Auto schema sync** — pass `tables:` to `open()` — auto-creates tables and adds new columns on schema changes. No manual migrations for table changes
-- **Migrations** — versioned `Migration` list for data migrations; `Migration.table()` shorthand from `TableDef` schemas
+- **Migrations** — versioned `Migration` list with up/down support, `migrateTo(version)`, and `previewMigrations()` dry-run
+- **Concurrent access guard** — automatic `.db.lock` file prevents double-opening from multiple instances
 - **No native setup** — backed by `sqlite3` v3 which bundles the native library via Dart hooks
 
 ## Getting started
@@ -38,7 +43,7 @@ Add the dependency:
 
 ```yaml
 dependencies:
-  pulse_db: ^0.0.1
+  pulse_db: ^0.0.3
 ```
 
 No platform-specific configuration needed — `sqlite3` v3 handles native library bundling automatically.
@@ -178,7 +183,7 @@ final db = await PulseDb.openAsync(
 
 ```dart
 final db = PulseDb();
-db.open('path/to/db.db');
+db.open(path: 'app.db');
 
 final id = db.insert('users', {'name': 'Alice'});
 db.update('users', {'name': 'Bob'}, 'id = ?', [id]);
@@ -191,6 +196,86 @@ db.transaction(() {
 
 final stream = db.watch('users'); // reactive
 db.close();
+```
+
+### Paginated watch streams
+
+Pagination via `watchCursor` — only re-queries the requested window:
+
+```dart
+final stream = db.watchCursor('users', limit: 20, offset: 40);
+```
+
+Works on `Repository<T>` too:
+
+```dart
+final stream = repo.watchCursor(limit: 10, offset: 0);
+```
+
+### Isolate offloading
+
+Offload heavy queries to a background isolate with `compute()`:
+
+```dart
+final result = await db.compute((db) {
+  return db.query('SELECT * FROM large_table WHERE ...');
+});
+```
+
+Each call opens a fresh connection in a separate isolate and returns the result as a `Future`. Not supported on `:memory:` databases.
+
+`Repository<T>` exposes the same API:
+
+```dart
+final result = await repo.compute((db) => db.query('SELECT COUNT(*) FROM ...'));
+```
+
+### Bulk operations
+
+Insert, update, or upsert multiple rows atomically:
+
+```dart
+db.insertAll('users', [
+  {'name': 'Alice', 'age': 30},
+  {'name': 'Bob', 'age': 25},
+]);
+
+db.updateAll('users', {'age': 0}, [1, 2, 3]); // reset ages for ids 1,2,3
+
+db.upsert('users', {'id': 1, 'name': 'Alice'}, 'id'); // insert or replace
+```
+
+All available on `Repository<T>` and `MapRepository` too.
+
+### Migrations
+
+Versioned migrations with up/down rollback:
+
+```dart
+final migrations = [
+  Migration(version: 1, up: 'CREATE TABLE ...', down: 'DROP TABLE ...'),
+  Migration(version: 2, up: 'ALTER TABLE ...', down: 'ALTER TABLE ...'),
+];
+
+db.open(path: 'app.db', migrations: migrations);
+
+// Later: migrate up to v2 or down to v1
+db.migrateTo(2, migrations); // forward
+db.migrateTo(0, migrations); // roll back all
+
+// Dry-run — see pending without applying
+db.previewMigrations(migrations); // [Migration(1), Migration(2)]
+```
+
+### Error recovery in the mixin
+
+`initDb()` captures failures gracefully — the widget won't crash:
+
+```dart
+await initDb(databaseName: 'app.db', tables: [todoTable],
+  onError: (error, stack) => log(error),
+);
+if (initError != null) return Text('Error: $initError');
 ```
 
 ### Exception handling

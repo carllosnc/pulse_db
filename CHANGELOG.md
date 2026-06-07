@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.0.3
+
+### Core
+- **Bulk operations** — Added `insertAll(table, data)`, `updateAll(table, data, ids)`, and `upsert(table, data, conflictColumn)` on `PulseDb` and `Repository<T>`.
+- **Async query offloading** — `PulseDb.compute<T>(fn)` runs a callback in a separate isolate, returning the result as a `Future`. Useful for offloading large read queries off the main isolate. Also exposed on `Repository<T>`. Not supported for `:memory:` databases.
+- **Watch pagination** — `PulseDb.watchCursor(table, {limit, offset})` and `watchQueryCursor(sql, {params, limit, offset})` return paginated reactive streams. Also exposed as `Repository<T>.watchCursor({limit, offset})`.
+- **Migration improvements** — `migrateTo(version, migrations)` for up/down migration to a specific version, `previewMigrations(migrations)` for dry-run listing of pending migrations, and `Migration.table()` now uses `CREATE TABLE IF NOT EXISTS` to avoid collision with schema tables.
+- **Stress tests** — 8 tests covering 10k-row bulk insert + watch, 50 concurrent subscribers, 1000 rapid tight-loop inserts, sequential transaction chains, large batch rollback, and 5000-row transaction commit.
+- **Concurrent access guard** — `PulseDb` creates a `{db}.lock` file on `open()` and deletes it on `close()`. Rejects double-opening the same file with a `PulseDbException`. Skips locking for `:memory:` databases.
+- **dartdoc on all public APIs** — every public class, method, parameter, and return type across all 8 source files now has descriptive `///` documentation. The barrel export (`pulse_db.dart`) has a library-level doc comment.
+- **Error recovery in mixin** — `PulseDbMixin.initDb()` now accepts an optional `onError` callback and exposes `initError` for UI-level error handling. Errors during `open()` no longer crash the widget.
+
+### Testing
+- **ObservableList tests** — 10 dedicated tests for `isLoading`, `isEmpty`, `.repo` accessor, and `ValueNotifier` listener behavior.
+
 ## 0.0.2
 
 ### Core
@@ -61,6 +76,6 @@
 
 ### Testing
 
-- **59 core tests** — schema builder (23), repository CRUD + watch (16), database edge cases (20)
+- **80 core tests** — schema builder (23), repository CRUD + watch (16), database edge cases (20), bulk operations (11), ObservableList (10)
 - **4 widget tests** — home page rendering, loading/empty states for all 3 examples
 - **Edge cases covered** — row ID accuracy, nested transaction rejection, operations after close, empty watch emissions, multiple subscribers
