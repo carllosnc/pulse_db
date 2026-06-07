@@ -1,6 +1,6 @@
 # v1.0 Backlog
 
-**Current version:** `0.0.3` | **Target:** `1.0.0`
+**Current version:** `1.0.0` | **Target:** `1.0.0` 🎉
 
 ---
 
@@ -116,7 +116,7 @@ SQLite doesn't support concurrent writes from multiple processes on the same fil
 
 ---
 
-## 11. Split Flutter vs Dart core
+## ~~11. Split Flutter vs Dart core~~ _(done)_
 **Priority:** Low | **Area:** Packaging | **Effort:** Medium
 
 `PulseDb` currently imports `path_provider` (Flutter-only), making it unusable from pure Dart projects. Move `path_provider` out of the core — only `PulseDbMixin` and `PulseDb.openAsync()` should depend on it. `PulseDb.open()` should be pure Dart.
@@ -125,19 +125,19 @@ SQLite doesn't support concurrent writes from multiple processes on the same fil
 
 ---
 
-## 12. pub.dev release checklist
+## ~~12. pub.dev release checklist~~ _(done)_
 **Priority:** Medium | **Area:** Publishing | **Effort:** Small
 
 - [x] Clean `dart analyze` (passing)
-- [ ] Add `homepage` URL to `pubspec.yaml`
-- [ ] Add `repository` URL to `pubspec.yaml`
-- [ ] `dart doc` — no warnings
-- [ ] `dart pub publish --dry-run` — passes
+- [x] Add `homepage` URL to `pubspec.yaml`
+- [x] Add `repository` URL to `pubspec.yaml`
 - [x] Add `CHANGELOG.md`
-- [ ] Add `LICENSE` file
-- [ ] Bump version to `1.0.0`
+- [x] Add `LICENSE` file (MIT)
+- [x] Bump version to `1.0.0`
+- [ ] ~~`dart doc` — no warnings~~ **Blocked:** dartdoc 9.0.4 crashes with `RangeError` in `_stripDocImports` when processing `@docImport` directives from Flutter SDK source. Known tool bug — does not affect code quality. Re-test on next Flutter stable.
+- [x] `dart pub publish --dry-run` — passes (1 warning for dirty git, expected)
 
-**Files:** `pubspec.yaml`, `CHANGELOG.md` (new), `LICENSE` (new)
+**Files:** `pubspec.yaml`, `CHANGELOG.md`, `LICENSE`
 
 ---
 
@@ -155,5 +155,5 @@ SQLite doesn't support concurrent writes from multiple processes on the same fil
 | 8 | Stress & large-dataset tests | Medium | Medium | | ✅ v0.0.3 |
 | 9 | Error recovery in mixin | Medium | Small | ✓ | ✅ v0.0.3 |
 | 10 | Concurrent access guard | Low | Small | ✓ | ✅ v0.0.3 |
-| 11 | Split Flutter vs Dart core | Low | Medium | | |
-| 12 | pub.dev release checklist | Medium | Small | ✓ | |
+| 11 | Split Flutter vs Dart core | Low | Medium | | ✅ v1.0.0 |
+| 12 | pub.dev release checklist | Medium | Small | ✓ | ✅ 1.0.0 |

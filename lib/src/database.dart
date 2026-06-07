@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'exceptions.dart';
@@ -24,20 +23,6 @@ class PulseDb {
   final Set<String> _pendingTables = {};
   String? _path;
   File? _lockFile;
-
-  /// Opens a database at the application documents directory.
-  ///
-  /// Convenience factory that resolves the path via `getApplicationDocumentsDirectory()`
-  /// when [path] is not provided. Equivalent to creating a [PulseDb] and calling [open].
-  ///
-  /// [databaseName] is only used when [path] is `null`.
-  /// [migrations] are applied in order of their [Migration.version].
-  /// [tables] are auto-created and kept in sync with the schema definitions.
-  static Future<PulseDb> openAsync({String? path, String databaseName = 'default.db', List<Migration> migrations = const [], List<TableDef> tables = const []}) async {
-    final db = PulseDb();
-    db.open(path: path ?? '${(await getApplicationDocumentsDirectory()).path}/$databaseName', migrations: migrations, tables: tables);
-    return db;
-  }
 
   /// The file path of the opened database, or `null` if not yet open.
   String? get path => _path;

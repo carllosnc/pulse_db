@@ -2,25 +2,13 @@
 
 [![CI](https://github.com/carllosnc/pulse_db/actions/workflows/ci.yml/badge.svg)](https://github.com/carllosnc/pulse_db/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%5E3.12.0-blue?logo=flutter)](https://flutter.dev)
-[![Status](https://img.shields.io/badge/status-beta-yellow)](BACKLOG.md)
+[![Status](https://img.shields.io/badge/status-v1.0.0-green)](CHANGELOG.md)
 
-Lightweight SQLite wrapper for Flutter with reactive queries and a type-safe schema builder.
+A lightweight SQLite wrapper for Dart/Flutter with reactive queries, a type-safe schema builder, and zero native setup.
 
-See [BACKLOG.md](BACKLOG.md) for full details on planned features and development roadmap.
+`PulseDb.open()` is pure Dart and works in any Dart project. Flutter-specific features (lifecycle mixin, `openAsync()`) are in a separate module.
 
-## Backlog
-- ✅ 1. Typed error handling
-- ✅ 2. Async query offloading
-- ✅ 3. Watch pagination & streaming
-- ✅ 4. Bulk operations
-- ✅ 5. Migration improvements
-- ✅ 6. dartdoc on all public APIs
-- ✅ 7. ObservableList tests
-- ✅ 8. Stress & large-dataset tests
-- ✅ 9. Error recovery in mixin
-- ✅ 10. Concurrent access guard
-- ⬜ 11. Split Flutter vs Dart core
-- ⬜ 12. pub.dev release checklist
+See [BACKLOG.md](BACKLOG.md) for the full development roadmap.
 
 ## Features
 
@@ -43,7 +31,7 @@ Add the dependency:
 
 ```yaml
 dependencies:
-  pulse_db: ^0.0.3
+  pulse_db: ^1.0.0
 ```
 
 No platform-specific configuration needed — `sqlite3` v3 handles native library bundling automatically.
@@ -170,10 +158,10 @@ No manual `Migration` tracking needed for schema evolution. Old migrations are s
 
 ### Async opening
 
-For convenience, `PulseDb.openAsync()` handles path resolution automatically:
+For convenience, `openAsync()` handles path resolution automatically:
 
 ```dart
-final db = await PulseDb.openAsync(
+final db = await openAsync(
   databaseName: 'app.db',
   tables: [todoTable],
 );

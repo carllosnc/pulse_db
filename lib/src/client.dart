@@ -6,6 +6,20 @@ import 'package:path_provider/path_provider.dart';
 
 import '../pulse_db.dart';
 
+/// Opens a database at the application documents directory.
+///
+/// Convenience function that resolves the path via `getApplicationDocumentsDirectory()`
+/// when [path] is not provided. Equivalent to creating a [PulseDb] and calling [open].
+///
+/// [databaseName] is only used when [path] is `null`.
+/// [migrations] are applied in order of their [Migration.version].
+/// [tables] are auto-created and kept in sync with the schema definitions.
+Future<PulseDb> openAsync({String? path, String databaseName = 'default.db', List<Migration> migrations = const [], List<TableDef> tables = const []}) async {
+  final db = PulseDb();
+  db.open(path: path ?? '${(await getApplicationDocumentsDirectory()).path}/$databaseName', migrations: migrations, tables: tables);
+  return db;
+}
+
 /// Mixin that manages a [PulseDb] lifecycle inside a [StatefulWidget].
 ///
 /// Provides [initDb] for async database opening, [observe] and [autoObserve]

@@ -33,18 +33,19 @@ db.open(path: 'app.db', tables: [todoTable]);
 
 This eliminates the need to write manual `CREATE TABLE` migrations. For data migrations (e.g., renaming columns, transforming data), use the existing `migrations:` parameter alongside `tables:`.
 
-### Async factory: `PulseDb.openAsync()`
+### Async factory: `openAsync()`
 
-For convenience, a static async factory resolves the path against `getApplicationDocumentsDirectory()` automatically:
+For convenience, a top-level function resolves the path against `getApplicationDocumentsDirectory()` automatically:
 
 ```dart
-final db = await PulseDb.openAsync(
+final db = await openAsync(
   databaseName: 'app.db',
   tables: [todoTable],
 );
 ```
 
 Skips the `PulseDb()` + `open()` two-step and eliminates the `path_provider` call in user code.
+This function lives in `lib/src/client.dart` (Flutter-specific). The core `PulseDb` class in `database.dart` is pure Dart with no Flutter dependency.
 
 ## Insert
 

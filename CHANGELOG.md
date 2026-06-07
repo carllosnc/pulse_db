@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0
+
+### Core
+- **Split Flutter from Dart core** — `PulseDb` class in `database.dart` is now pure Dart with no `path_provider` dependency. `PulseDb.open()` is usable from pure Dart projects.
+- **`PulseDb.openAsync()` moved to top-level `openAsync()`** — the convenience factory now lives in `client.dart` alongside the mixin. Update imports from `PulseDb.openAsync(...)` to `openAsync(...)`.
+
+### Publishing
+- Added `homepage` and `repository` URLs to `pubspec.yaml`
+- Added `LICENSE` (MIT)
+
 ## 0.0.3
 
 ### Core
