@@ -8,7 +8,7 @@ A lightweight SQLite wrapper for Dart/Flutter with reactive queries, a type-safe
 
 `PulseDb.open()` is pure Dart and works in any Dart project. Flutter-specific features (lifecycle mixin, `openAsync()`) are in a separate module.
 
-See [BACKLOG.md](BACKLOG.md) for the full development roadmap.
+The **v1.0 backlog is complete** — all 12 items are implemented. See [BACKLOG.md](BACKLOG.md) for details.
 
 ## Features
 
