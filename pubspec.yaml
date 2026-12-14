@@ -3,6 +3,14 @@ description: "Reactive SQLite database for Flutter — streams on every table ch
 version: 1.0.0
 homepage: https://github.com/carllosnc/pulse_db
 repository: https://github.com/carllosnc/pulse_db
+issue_tracker: https://github.com/carllosnc/pulse_db/issues
+
+topics:
+  - sqlite
+  - database
+  - reactive
+  - streams
+  - flutter
 
 environment:
   sdk: ^3.12.0

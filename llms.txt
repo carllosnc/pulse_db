@@ -1,0 +1,54 @@
+# pulse_db
+
+> Reactive SQLite database for Flutter and Dart — streams on every table change.
+
+## Entrypoint
+
+```dart
+import 'package:pulse_db/pulse_db.dart';
+```
+
+Exports: `src/client.dart` (`PulseDbMixin`), `src/database.dart` (`PulseDb`), `src/exceptions.dart` (`PulseDbException` hierarchy), `src/migration.dart` (`Migration`), `src/observable_list.dart` (`ObservableList`), `src/repository.dart` (`Repository`), `src/schema.dart` (`TableDef`, `Col`).
+
+## Quick Start
+
+```dart
+final todosTable = TableDef(
+  'todos',
+  columns: [
+    Col.integer('id').primaryKey().autoIncrement(),
+    Col.text('title').notNull(),
+    Col.boolean('done').defaultValue(false),
+  ],
+);
+
+final db = PulseDb.open(
+  path: ':memory:', // or file path / PulseDbMixin for Flutter
+  tables: [todosTable],
+);
+
+// Reactive stream — re-emits whenever 'todos' changes
+final stream = db.watch('todos', orderBy: 'id DESC');
+
+// CRUD
+await db.insert('todos', {'title': 'Buy milk', 'done': 0});
+await db.update('todos', {'done': 1}, where: 'id = ?', whereArgs: [1]);
+await db.delete('todos', where: 'id = ?', whereArgs: [1]);
+```
+
+## Key APIs
+
+- **`TableDef` & `Col`**: Type-safe schema definition (`Col.integer`, `Col.text`, `Col.real`, `Col.boolean`, `Col.blob`). Auto-syncs new columns without manual migration scripts.
+- **`PulseDb`**: Core database wrapper (`open`, `insert`, `insertAll`, `update`, `delete`, `query`, `watch`, `watchQuery`, `watchCursor`, `compute`, `transaction`, `close`).
+- **`Repository<T>`**: Typed entity repository with `watchAll()`, `findById()`, `save()`, `delete()`.
+- **`Migration`**: Versioned data migrations passed to `PulseDb.open(migrations: [...])`.
+- **`PulseDbMixin`**: Flutter lifecycle helper with `initDb()` and `initError` recovery.
+- **`PulseDbException`**: Typed exception hierarchy (`PulseDbConstraintException`, `PulseDbSchemaException`, `PulseDbClosedException`, etc.).
+
+## Verification
+
+```sh
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
+```

@@ -19,6 +19,17 @@ jobs:
 
       - run: flutter pub get
 
+      - run: dart format --output=none --set-exit-if-changed lib test
+
       - run: dart analyze
 
       - run: flutter test
+
+      - run: flutter pub get
+        working-directory: example
+
+      - run: flutter analyze --no-fatal-infos
+        working-directory: example
+
+      - run: flutter test
+        working-directory: example
