@@ -56,29 +56,41 @@ Col blob(String name) => Col(name: name, type: ColumnType.blob);
 extension ColMod on Col {
   /// Marks the column as `PRIMARY KEY`.
   Col primaryKey() => Col(
-    name: name, type: type, isPrimaryKey: true,
-    isAutoIncrement: isAutoIncrement, isRequired: isRequired,
+    name: name,
+    type: type,
+    isPrimaryKey: true,
+    isAutoIncrement: isAutoIncrement,
+    isRequired: isRequired,
     defaultValue: defaultValue,
   );
 
   /// Marks the column as `AUTOINCREMENT` (implies `INTEGER PRIMARY KEY`).
   Col autoIncrement() => Col(
-    name: name, type: type, isPrimaryKey: isPrimaryKey,
-    isAutoIncrement: true, isRequired: isRequired,
+    name: name,
+    type: type,
+    isPrimaryKey: isPrimaryKey,
+    isAutoIncrement: true,
+    isRequired: isRequired,
     defaultValue: defaultValue,
   );
 
   /// Marks the column as `NOT NULL`.
   Col required() => Col(
-    name: name, type: type, isPrimaryKey: isPrimaryKey,
-    isAutoIncrement: isAutoIncrement, isRequired: true,
+    name: name,
+    type: type,
+    isPrimaryKey: isPrimaryKey,
+    isAutoIncrement: isAutoIncrement,
+    isRequired: true,
     defaultValue: defaultValue,
   );
 
   /// Sets a `DEFAULT` value for the column.
   Col defaultTo(String value) => Col(
-    name: name, type: type, isPrimaryKey: isPrimaryKey,
-    isAutoIncrement: isAutoIncrement, isRequired: isRequired,
+    name: name,
+    type: type,
+    isPrimaryKey: isPrimaryKey,
+    isAutoIncrement: isAutoIncrement,
+    isRequired: isRequired,
     defaultValue: value,
   );
 }

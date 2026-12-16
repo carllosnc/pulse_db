@@ -4,6 +4,7 @@
 /// builder ([TableDef], [Col]), [Repository], migrations ([Migration]),
 /// lifecycle mixin ([PulseDbMixin]), and typed exception hierarchy.
 library;
+
 export 'src/client.dart';
 export 'src/database.dart';
 export 'src/exceptions.dart';

@@ -37,11 +37,25 @@ class PulseDb {
   ///
   /// Throws [PulseDbException] if another `PulseDb` instance already holds an
   /// exclusive lock on the database file.
-  void open({required String path, List<Migration> migrations = const [], List<TableDef> tables = const []}) {
-    _open(path: path, migrations: migrations, tables: tables, acquireLock: true);
+  void open({
+    required String path,
+    List<Migration> migrations = const [],
+    List<TableDef> tables = const [],
+  }) {
+    _open(
+      path: path,
+      migrations: migrations,
+      tables: tables,
+      acquireLock: true,
+    );
   }
 
-  void _open({required String path, List<Migration> migrations = const [], List<TableDef> tables = const [], bool acquireLock = false}) {
+  void _open({
+    required String path,
+    List<Migration> migrations = const [],
+    List<TableDef> tables = const [],
+    bool acquireLock = false,
+  }) {
     if (acquireLock && path != ':memory:') {
       _acquireLock(path);
     }
@@ -98,7 +112,9 @@ class PulseDb {
     } on SqliteException catch (e) {
       if (e.resultCode == 19) {
         throw PulseDbConstraintException(e.message, e);
-      } else if (e.message.contains('no such table') || e.message.contains('no such column') || e.message.contains('has no column named')) {
+      } else if (e.message.contains('no such table') ||
+          e.message.contains('no such column') ||
+          e.message.contains('has no column named')) {
         throw PulseDbSchemaException(e.message, e);
       }
       throw PulseDbException(e.message, e);
@@ -161,7 +177,10 @@ class PulseDb {
   /// Runs a raw `SELECT` query and returns the result rows.
   ///
   /// [sql] may contain `?` placeholders that are bound to [params] in order.
-  List<Map<String, dynamic>> query(String sql, [List<Object?> params = const []]) {
+  List<Map<String, dynamic>> query(
+    String sql, [
+    List<Object?> params = const [],
+  ]) {
     _ensureOpen();
     return _wrapExceptions(() {
       final rows = _db!.select(sql, params);
@@ -200,7 +219,9 @@ class PulseDb {
     _ensureOpen();
     final filePath = _path;
     if (filePath == ':memory:') {
-      throw PulseDbException('compute() is not supported for in-memory databases');
+      throw PulseDbException(
+        'compute() is not supported for in-memory databases',
+      );
     }
     return Isolate.run(() async {
       final db = PulseDb();
@@ -228,7 +249,12 @@ class PulseDb {
   ///
   /// Returns the number of affected rows. Triggers reactive streams if the
   /// update is not inside a transaction.
-  int update(String table, Map<String, dynamic> data, String where, [List<Object?> whereArgs = const []]) {
+  int update(
+    String table,
+    Map<String, dynamic> data,
+    String where, [
+    List<Object?> whereArgs = const [],
+  ]) {
     final setClause = data.keys.map((k) => '$k = ?').join(', ');
     final values = [...data.values, ...whereArgs];
     return execute('UPDATE "$table" SET $setClause WHERE $where', values);
@@ -249,7 +275,9 @@ class PulseDb {
   void transaction(void Function() fn) {
     _ensureOpen();
     if (_inTransaction) {
-      throw PulseDbTransactionException('Nested transactions are not supported');
+      throw PulseDbTransactionException(
+        'Nested transactions are not supported',
+      );
     }
     _inTransaction = true;
     _pendingTables.clear();
@@ -285,7 +313,11 @@ class PulseDb {
   /// Re-emits the paginated result set whenever the table changes.
   /// When [offset] is provided without [limit], all rows from [offset]
   /// onward are returned (uses `LIMIT -1 OFFSET ?`).
-  Stream<List<Map<String, dynamic>>> watchCursor(String table, {int? limit, int? offset}) {
+  Stream<List<Map<String, dynamic>>> watchCursor(
+    String table, {
+    int? limit,
+    int? offset,
+  }) {
     _ensureOpen();
     final buf = StringBuffer('SELECT * FROM "$table"');
     if (limit != null) {
@@ -302,7 +334,10 @@ class PulseDb {
   ///
   /// [sql] may contain `?` placeholders for [params]. Table names are
   /// extracted automatically via [extractTables].
-  Stream<List<Map<String, dynamic>>> watchQuery(String sql, [List<Object?> params = const []]) {
+  Stream<List<Map<String, dynamic>>> watchQuery(
+    String sql, [
+    List<Object?> params = const [],
+  ]) {
     _ensureOpen();
     return _watchQuery(sql, params);
   }
@@ -328,7 +363,10 @@ class PulseDb {
     return _watchQuery(buf.toString(), params);
   }
 
-  Stream<List<Map<String, dynamic>>> _watchQuery(String sql, List<Object?> params) {
+  Stream<List<Map<String, dynamic>>> _watchQuery(
+    String sql,
+    List<Object?> params,
+  ) {
     final tables = tracker.extractTables(sql);
     late final StreamController<List<Map<String, dynamic>>> controller;
     StreamSubscription<Set<String>>? sub;
@@ -348,7 +386,9 @@ class PulseDb {
         if (started) return;
         started = true;
         emit();
-        sub = _notifier.changes.where((changed) => changed.any((t) => tables.contains(t))).listen((_) => emit());
+        sub = _notifier.changes
+            .where((changed) => changed.any((t) => tables.contains(t)))
+            .listen((_) => emit());
       },
       onCancel: () => sub?.cancel(),
     );
@@ -370,17 +410,28 @@ class PulseDb {
 
   void _syncTable(TableDef table) {
     final hash = _schemaHash(table);
-    final rows = query('SELECT columns_hash FROM _meta_schema WHERE table_name = ?', [table.name]);
+    final rows = query(
+      'SELECT columns_hash FROM _meta_schema WHERE table_name = ?',
+      [table.name],
+    );
 
     if (rows.isEmpty) {
-      _db!.execute(table.createSql.replaceFirst('CREATE TABLE', 'CREATE TABLE IF NOT EXISTS'));
+      _db!.execute(
+        table.createSql.replaceFirst(
+          'CREATE TABLE',
+          'CREATE TABLE IF NOT EXISTS',
+        ),
+      );
     } else if (rows.first['columns_hash'] != hash) {
       _addMissingColumns(table);
     } else {
       return;
     }
 
-    _db!.execute('INSERT OR REPLACE INTO _meta_schema (table_name, columns_hash) VALUES (?, ?)', [table.name, hash]);
+    _db!.execute(
+      'INSERT OR REPLACE INTO _meta_schema (table_name, columns_hash) VALUES (?, ?)',
+      [table.name, hash],
+    );
   }
 
   void _addMissingColumns(TableDef table) {
@@ -388,12 +439,15 @@ class PulseDb {
     final existingNames = existing.map((r) => r['name'] as String).toSet();
     for (final col in table.columns) {
       if (!existingNames.contains(col.name)) {
-        _db!.execute('ALTER TABLE "${table.name}" ADD COLUMN ${col.definition}');
+        _db!.execute(
+          'ALTER TABLE "${table.name}" ADD COLUMN ${col.definition}',
+        );
       }
     }
   }
 
-  static String _schemaHash(TableDef table) => table.columns.map((c) => c.definition).join('||');
+  static String _schemaHash(TableDef table) =>
+      table.columns.map((c) => c.definition).join('||');
 
   void _ensureMetaMigrationsTable() {
     _db!.execute('''CREATE TABLE IF NOT EXISTS _meta_migrations (
@@ -403,8 +457,10 @@ class PulseDb {
   }
 
   Set<int> _getAppliedVersions() {
-    return _db!.select('SELECT version FROM _meta_migrations')
-        .map((r) => r.columnAt(0) as int).toSet();
+    return _db!
+        .select('SELECT version FROM _meta_migrations')
+        .map((r) => r.columnAt(0) as int)
+        .toSet();
   }
 
   void _runMigrations(List<Migration> migrations) {
@@ -414,7 +470,9 @@ class PulseDb {
     for (final m in migrations) {
       if (!applied.contains(m.version)) {
         _db!.execute(m.up);
-        _db!.execute('INSERT INTO _meta_migrations (version) VALUES (?)', [m.version]);
+        _db!.execute('INSERT INTO _meta_migrations (version) VALUES (?)', [
+          m.version,
+        ]);
       }
     }
   }
@@ -431,25 +489,39 @@ class PulseDb {
     _ensureOpen();
     _ensureMetaMigrationsTable();
     final applied = _getAppliedVersions();
-    final maxApplied = applied.isEmpty ? 0 : applied.reduce((a, b) => a > b ? a : b);
+    final maxApplied = applied.isEmpty
+        ? 0
+        : applied.reduce((a, b) => a > b ? a : b);
 
     if (version > maxApplied) {
-      final toApply = migrations.where((m) => m.version > maxApplied && m.version <= version).toList()
-        ..sort((a, b) => a.version.compareTo(b.version));
+      final toApply =
+          migrations
+              .where((m) => m.version > maxApplied && m.version <= version)
+              .toList()
+            ..sort((a, b) => a.version.compareTo(b.version));
       for (final m in toApply) {
         if (applied.contains(m.version)) continue;
         _wrapExceptions(() => _db!.execute(m.up));
-        _db!.execute('INSERT INTO _meta_migrations (version) VALUES (?)', [m.version]);
+        _db!.execute('INSERT INTO _meta_migrations (version) VALUES (?)', [
+          m.version,
+        ]);
       }
     } else if (version < maxApplied) {
-      final toRollback = migrations.where((m) => m.version > version && m.version <= maxApplied).toList()
-        ..sort((a, b) => b.version.compareTo(a.version));
+      final toRollback =
+          migrations
+              .where((m) => m.version > version && m.version <= maxApplied)
+              .toList()
+            ..sort((a, b) => b.version.compareTo(a.version));
       for (final m in toRollback) {
         if (m.down == null) {
-          throw PulseDbException('Migration ${m.version} has no down script, cannot roll back');
+          throw PulseDbException(
+            'Migration ${m.version} has no down script, cannot roll back',
+          );
         }
         _wrapExceptions(() => _db!.execute(m.down!));
-        _db!.execute('DELETE FROM _meta_migrations WHERE version = ?', [m.version]);
+        _db!.execute('DELETE FROM _meta_migrations WHERE version = ?', [
+          m.version,
+        ]);
       }
     }
   }

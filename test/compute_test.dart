@@ -9,10 +9,13 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/compute_test_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/compute_test_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath);
-      db.execute('CREATE TABLE IF NOT EXISTS test (id INTEGER PRIMARY KEY, name TEXT, value INTEGER)');
+      db.execute(
+        'CREATE TABLE IF NOT EXISTS test (id INTEGER PRIMARY KEY, name TEXT, value INTEGER)',
+      );
     });
 
     tearDown(() {
@@ -25,7 +28,9 @@ void main() {
       db.insert('test', {'name': 'Alice', 'value': 42});
       db.insert('test', {'name': 'Bob', 'value': 99});
 
-      final result = await db.compute((d) => d.query('SELECT * FROM test ORDER BY id'));
+      final result = await db.compute(
+        (d) => d.query('SELECT * FROM test ORDER BY id'),
+      );
 
       expect(result.length, 2);
       expect(result[0]['name'], 'Alice');
@@ -49,7 +54,9 @@ void main() {
       db.insert('test', {'name': 'B', 'value': 2});
       db.insert('test', {'name': 'C', 'value': 1});
 
-      final result = await db.compute((d) => d.query('SELECT * FROM test WHERE value = ?', [1]));
+      final result = await db.compute(
+        (d) => d.query('SELECT * FROM test WHERE value = ?', [1]),
+      );
 
       expect(result.length, 2);
       expect(result.every((r) => r['value'] == 1), true);
@@ -57,7 +64,10 @@ void main() {
 
     test('compute can perform writes', () async {
       await db.compute((d) {
-        d.execute('INSERT INTO test (name, value) VALUES (?, ?)', ['Isolate', 100]);
+        d.execute('INSERT INTO test (name, value) VALUES (?, ?)', [
+          'Isolate',
+          100,
+        ]);
         return null;
       });
 
@@ -74,7 +84,9 @@ void main() {
         return null;
       });
 
-      final row = db.query('SELECT * FROM test WHERE name = ?', ['Before']).first;
+      final row = db.query('SELECT * FROM test WHERE name = ?', [
+        'Before',
+      ]).first;
       expect(row['value'], 99);
     });
 
@@ -131,7 +143,8 @@ void main() {
     ]);
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/repo_compute_test_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/repo_compute_test_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath, tables: [itemsTable]);
       repo = MapRepository(db, itemsTable);
@@ -147,7 +160,9 @@ void main() {
       repo.insert({'label': 'Item A', 'price': 10.0});
       repo.insert({'label': 'Item B', 'price': 20.0});
 
-      final result = await repo.compute((d) => d.query('SELECT * FROM items ORDER BY id'));
+      final result = await repo.compute(
+        (d) => d.query('SELECT * FROM items ORDER BY id'),
+      );
 
       expect(result.length, 2);
       expect(result[0]['label'], 'Item A');

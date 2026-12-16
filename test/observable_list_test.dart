@@ -32,7 +32,9 @@ void main() {
 
     test('isEmpty returns false when loaded with non-empty list', () {
       final list = ObservableList<Map<String, dynamic>>(() => null);
-      list.value = [{'name': 'test'}];
+      list.value = [
+        {'name': 'test'},
+      ];
       expect(list.isEmpty, isFalse);
     });
 
@@ -58,10 +60,15 @@ void main() {
         callCount++;
       });
 
-      list.value = [{'name': 'a'}];
+      list.value = [
+        {'name': 'a'},
+      ];
       expect(callCount, 1);
 
-      list.value = [{'name': 'a'}, {'name': 'b'}];
+      list.value = [
+        {'name': 'a'},
+        {'name': 'b'},
+      ];
       expect(callCount, 2);
     });
 
@@ -72,7 +79,9 @@ void main() {
 
     test('setting value multiple times keeps loaded state', () {
       final list = ObservableList<Map<String, dynamic>>(() => null);
-      list.value = [{'name': 'a'}];
+      list.value = [
+        {'name': 'a'},
+      ];
       expect(list.isLoading, isFalse);
       expect(list.isEmpty, isFalse);
 

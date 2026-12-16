@@ -9,10 +9,13 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/pulse_db_test_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/pulse_db_test_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath);
-      db.execute('CREATE TABLE IF NOT EXISTS test (id INTEGER PRIMARY KEY, name TEXT)');
+      db.execute(
+        'CREATE TABLE IF NOT EXISTS test (id INTEGER PRIMARY KEY, name TEXT)',
+      );
     });
 
     tearDown(() {
@@ -85,11 +88,15 @@ void main() {
     });
 
     test('watchQuery emits on relevant table changes', () async {
-      db.execute('CREATE TABLE IF NOT EXISTS related (id INTEGER PRIMARY KEY, val TEXT)');
+      db.execute(
+        'CREATE TABLE IF NOT EXISTS related (id INTEGER PRIMARY KEY, val TEXT)',
+      );
       db.insert('test', {'name': 'A'});
       db.insert('related', {'val': 'X'});
 
-      final stream = db.watchQuery('SELECT t.name, r.val FROM test t JOIN related r ON 1=1');
+      final stream = db.watchQuery(
+        'SELECT t.name, r.val FROM test t JOIN related r ON 1=1',
+      );
       final emitted = <List<Map<String, dynamic>>>[];
 
       final sub = stream.listen(emitted.add);
@@ -111,7 +118,10 @@ void main() {
       db2.open(
         path: dbPath,
         migrations: [
-          Migration(version: 1, up: 'CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT)'),
+          Migration(
+            version: 1,
+            up: 'CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT)',
+          ),
           Migration(version: 2, up: 'ALTER TABLE users ADD COLUMN name TEXT'),
         ],
       );
@@ -171,11 +181,26 @@ void main() {
 
     test('operations throw after close', () {
       db.close();
-      expect(() => db.query('SELECT 1'), throwsA(isA<PulseDbClosedException>()));
-      expect(() => db.execute('SELECT 1'), throwsA(isA<PulseDbClosedException>()));
-      expect(() => db.insert('test', {}), throwsA(isA<PulseDbClosedException>()));
-      expect(() => db.update('test', {}, ''), throwsA(isA<PulseDbClosedException>()));
-      expect(() => db.delete('test', ''), throwsA(isA<PulseDbClosedException>()));
+      expect(
+        () => db.query('SELECT 1'),
+        throwsA(isA<PulseDbClosedException>()),
+      );
+      expect(
+        () => db.execute('SELECT 1'),
+        throwsA(isA<PulseDbClosedException>()),
+      );
+      expect(
+        () => db.insert('test', {}),
+        throwsA(isA<PulseDbClosedException>()),
+      );
+      expect(
+        () => db.update('test', {}, ''),
+        throwsA(isA<PulseDbClosedException>()),
+      );
+      expect(
+        () => db.delete('test', ''),
+        throwsA(isA<PulseDbClosedException>()),
+      );
     });
 
     test('watch on empty table emits empty list', () async {

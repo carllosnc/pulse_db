@@ -14,9 +14,20 @@ import '../pulse_db.dart';
 /// [databaseName] is only used when [path] is `null`.
 /// [migrations] are applied in order of their [Migration.version].
 /// [tables] are auto-created and kept in sync with the schema definitions.
-Future<PulseDb> openAsync({String? path, String databaseName = 'default.db', List<Migration> migrations = const [], List<TableDef> tables = const []}) async {
+Future<PulseDb> openAsync({
+  String? path,
+  String databaseName = 'default.db',
+  List<Migration> migrations = const [],
+  List<TableDef> tables = const [],
+}) async {
   final db = PulseDb();
-  db.open(path: path ?? '${(await getApplicationDocumentsDirectory()).path}/$databaseName', migrations: migrations, tables: tables);
+  db.open(
+    path:
+        path ??
+        '${(await getApplicationDocumentsDirectory()).path}/$databaseName',
+    migrations: migrations,
+    tables: tables,
+  );
   return db;
 }
 
@@ -92,7 +103,9 @@ mixin PulseDbMixin<T extends StatefulWidget> on State<T> {
     _db = PulseDb();
     try {
       _db!.open(
-        path: path ?? '${(await getApplicationDocumentsDirectory()).path}/$databaseName',
+        path:
+            path ??
+            '${(await getApplicationDocumentsDirectory()).path}/$databaseName',
         migrations: migrations ?? [],
         tables: tables ?? [],
       );
@@ -137,9 +150,7 @@ mixin PulseDbMixin<T extends StatefulWidget> on State<T> {
   /// instance, allowing the repository to be created lazily.
   ///
   /// Useful when the repository depends on the database being open first.
-  ObservableList<R> autoObserve<R>(
-    Repository<R> Function(PulseDb db) factory,
-  ) {
+  ObservableList<R> autoObserve<R>(Repository<R> Function(PulseDb db) factory) {
     Repository<R>? capturedRepo;
     final list = ObservableList<R>(() => capturedRepo);
     list.addListener(_onNotifyChanged);

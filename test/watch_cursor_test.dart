@@ -9,10 +9,13 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/watch_cursor_test_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/watch_cursor_test_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath);
-      db.execute('CREATE TABLE IF NOT EXISTS test (id INTEGER PRIMARY KEY, name TEXT)');
+      db.execute(
+        'CREATE TABLE IF NOT EXISTS test (id INTEGER PRIMARY KEY, name TEXT)',
+      );
       for (var i = 1; i <= 10; i++) {
         db.insert('test', {'name': 'Item $i'});
       }
@@ -38,7 +41,9 @@ void main() {
 
     test('emits second page with limit and offset', () async {
       final emitted = <List<Map<String, dynamic>>>[];
-      final sub = db.watchCursor('test', limit: 3, offset: 3).listen(emitted.add);
+      final sub = db
+          .watchCursor('test', limit: 3, offset: 3)
+          .listen(emitted.add);
       await Future<void>.delayed(const Duration(milliseconds: 10));
       await sub.cancel();
 
@@ -50,7 +55,9 @@ void main() {
 
     test('emits remaining rows when offset is near end', () async {
       final emitted = <List<Map<String, dynamic>>>[];
-      final sub = db.watchCursor('test', limit: 5, offset: 8).listen(emitted.add);
+      final sub = db
+          .watchCursor('test', limit: 5, offset: 8)
+          .listen(emitted.add);
       await Future<void>.delayed(const Duration(milliseconds: 10));
       await sub.cancel();
 
@@ -61,7 +68,9 @@ void main() {
 
     test('emits empty list when offset past end', () async {
       final emitted = <List<Map<String, dynamic>>>[];
-      final sub = db.watchCursor('test', limit: 5, offset: 99).listen(emitted.add);
+      final sub = db
+          .watchCursor('test', limit: 5, offset: 99)
+          .listen(emitted.add);
       await Future<void>.delayed(const Duration(milliseconds: 10));
       await sub.cancel();
 
@@ -126,10 +135,13 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/watch_qcursor_test_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/watch_qcursor_test_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath);
-      db.execute('CREATE TABLE IF NOT EXISTS test (id INTEGER PRIMARY KEY, name TEXT)');
+      db.execute(
+        'CREATE TABLE IF NOT EXISTS test (id INTEGER PRIMARY KEY, name TEXT)',
+      );
       for (var i = 1; i <= 10; i++) {
         db.insert('test', {'name': 'Item $i'});
       }
@@ -143,7 +155,13 @@ void main() {
 
     test('paginates arbitrary query', () async {
       final emitted = <List<Map<String, dynamic>>>[];
-      final sub = db.watchQueryCursor('SELECT * FROM test WHERE id > ?', params: [3], limit: 3).listen(emitted.add);
+      final sub = db
+          .watchQueryCursor(
+            'SELECT * FROM test WHERE id > ?',
+            params: [3],
+            limit: 3,
+          )
+          .listen(emitted.add);
       await Future<void>.delayed(const Duration(milliseconds: 10));
       await sub.cancel();
 
@@ -154,7 +172,13 @@ void main() {
 
     test('re-emits on change', () async {
       final emitted = <List<Map<String, dynamic>>>[];
-      final sub = db.watchQueryCursor('SELECT * FROM test ORDER BY id', params: [], limit: 2).listen(emitted.add);
+      final sub = db
+          .watchQueryCursor(
+            'SELECT * FROM test ORDER BY id',
+            params: [],
+            limit: 2,
+          )
+          .listen(emitted.add);
       await Future<void>.delayed(const Duration(milliseconds: 10));
 
       db.insert('test', {'name': 'New'});
@@ -173,17 +197,23 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/repo_wcursor_test_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/repo_wcursor_test_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath);
-      db.execute('CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, label TEXT)');
+      db.execute(
+        'CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, label TEXT)',
+      );
       for (var i = 1; i <= 5; i++) {
         db.insert('items', {'label': 'Label $i'});
       }
-      repo = MapRepository(db, TableDef('items', [
-        integer('id').primaryKey().autoIncrement(),
-        text('label'),
-      ]));
+      repo = MapRepository(
+        db,
+        TableDef('items', [
+          integer('id').primaryKey().autoIncrement(),
+          text('label'),
+        ]),
+      );
     });
 
     tearDown(() {

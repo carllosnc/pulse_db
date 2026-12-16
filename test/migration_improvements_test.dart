@@ -4,12 +4,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pulse_db/pulse_db.dart';
 
 final _migrations = [
-  Migration(version: 1, up: 'CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT)',
-      down: 'DROP TABLE IF EXISTS users'),
-  Migration(version: 2, up: 'ALTER TABLE users ADD COLUMN name TEXT',
-      down: 'ALTER TABLE users DROP COLUMN name'),
-  Migration(version: 3, up: 'ALTER TABLE users ADD COLUMN age INTEGER',
-      down: 'ALTER TABLE users DROP COLUMN age'),
+  Migration(
+    version: 1,
+    up: 'CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT)',
+    down: 'DROP TABLE IF EXISTS users',
+  ),
+  Migration(
+    version: 2,
+    up: 'ALTER TABLE users ADD COLUMN name TEXT',
+    down: 'ALTER TABLE users DROP COLUMN name',
+  ),
+  Migration(
+    version: 3,
+    up: 'ALTER TABLE users ADD COLUMN age INTEGER',
+    down: 'ALTER TABLE users DROP COLUMN age',
+  ),
 ];
 
 void main() {
@@ -18,7 +27,8 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/migrate_to_test_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/migrate_to_test_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath);
     });
@@ -88,10 +98,7 @@ void main() {
         Migration(version: 2, up: 'ALTER TABLE t ADD COLUMN x TEXT'),
       ];
       db.migrateTo(2, noDown);
-      expect(
-        () => db.migrateTo(1, noDown),
-        throwsA(isA<PulseDbException>()),
-      );
+      expect(() => db.migrateTo(1, noDown), throwsA(isA<PulseDbException>()));
     });
 
     test('migrateTo throws PulseDbClosedException after close', () {
@@ -108,7 +115,8 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/preview_test_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/preview_test_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath);
     });
@@ -141,20 +149,43 @@ void main() {
 
   group('open with migrations', () {
     test('migrateTo rolls back migration applied via open()', () {
-      final p = '${Directory.systemTemp.path}/migrate_open_${DateTime.now().millisecondsSinceEpoch}.db';
+      final p =
+          '${Directory.systemTemp.path}/migrate_open_${DateTime.now().millisecondsSinceEpoch}.db';
       final db1 = PulseDb();
-      db1.open(path: p, migrations: [Migration(version: 1, up: 'CREATE TABLE t (id INTEGER PRIMARY KEY, val TEXT)')]);
+      db1.open(
+        path: p,
+        migrations: [
+          Migration(
+            version: 1,
+            up: 'CREATE TABLE t (id INTEGER PRIMARY KEY, val TEXT)',
+          ),
+        ],
+      );
       db1.execute("INSERT INTO t (val) VALUES ('x')");
       db1.close();
 
       final db2 = PulseDb();
-      db2.open(path: p, migrations: [Migration(version: 1, up: 'CREATE TABLE t (id INTEGER PRIMARY KEY, val TEXT)')]);
+      db2.open(
+        path: p,
+        migrations: [
+          Migration(
+            version: 1,
+            up: 'CREATE TABLE t (id INTEGER PRIMARY KEY, val TEXT)',
+          ),
+        ],
+      );
 
       db2.migrateTo(0, [
-        Migration(version: 1, up: 'CREATE TABLE t (id INTEGER PRIMARY KEY, val TEXT)',
-            down: 'DROP TABLE IF EXISTS t'),
+        Migration(
+          version: 1,
+          up: 'CREATE TABLE t (id INTEGER PRIMARY KEY, val TEXT)',
+          down: 'DROP TABLE IF EXISTS t',
+        ),
       ]);
-      expect(() => db2.query('SELECT * FROM t'), throwsA(isA<PulseDbException>()));
+      expect(
+        () => db2.query('SELECT * FROM t'),
+        throwsA(isA<PulseDbException>()),
+      );
       db2.close();
       File(p).deleteSync();
     });
@@ -162,12 +193,18 @@ void main() {
 
   group('Migration.table', () {
     test('uses IF NOT EXISTS to avoid collision with schema tables', () {
-      final p = '${Directory.systemTemp.path}/migration_table_test_${DateTime.now().millisecondsSinceEpoch}.db';
-      final table = TableDef('items', [integer('id').primaryKey(), text('name')]);
-      final db = PulseDb();
-      db.open(path: p, tables: [table], migrations: [
-        Migration.table(1, table),
+      final p =
+          '${Directory.systemTemp.path}/migration_table_test_${DateTime.now().millisecondsSinceEpoch}.db';
+      final table = TableDef('items', [
+        integer('id').primaryKey(),
+        text('name'),
       ]);
+      final db = PulseDb();
+      db.open(
+        path: p,
+        tables: [table],
+        migrations: [Migration.table(1, table)],
+      );
       db.insert('items', {'name': 'test'});
       expect(db.query('SELECT * FROM items').length, 1);
       db.close();

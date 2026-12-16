@@ -8,7 +8,8 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/lock_test_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/lock_test_${DateTime.now().millisecondsSinceEpoch}.db';
     });
 
     tearDown(() {
@@ -24,10 +25,7 @@ void main() {
       db1.execute('CREATE TABLE t (id INTEGER PRIMARY KEY)');
 
       final db2 = PulseDb();
-      expect(
-        () => db2.open(path: dbPath),
-        throwsA(isA<PulseDbException>()),
-      );
+      expect(() => db2.open(path: dbPath), throwsA(isA<PulseDbException>()));
 
       db1.close();
     });
@@ -71,10 +69,7 @@ void main() {
       File('$dbPath.lock').writeAsStringSync('99999\n');
 
       final db = PulseDb();
-      expect(
-        () => db.open(path: dbPath),
-        throwsA(isA<PulseDbException>()),
-      );
+      expect(() => db.open(path: dbPath), throwsA(isA<PulseDbException>()));
 
       File('$dbPath.lock').deleteSync();
     });

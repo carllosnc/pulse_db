@@ -52,7 +52,9 @@ void main() {
     });
 
     testWidgets('initError is set on failed init', (tester) async {
-      await tester.pumpWidget(wrap(_TestWidget(dbPath: '/invalid/path/db.sqlite')));
+      await tester.pumpWidget(
+        wrap(_TestWidget(dbPath: '/invalid/path/db.sqlite')),
+      );
 
       await tester.pumpAndSettle();
 
@@ -66,13 +68,17 @@ void main() {
       Object? capturedError;
       StackTrace? capturedStack;
 
-      await tester.pumpWidget(wrap(_TestWidget(
-        dbPath: '/invalid/path/db.sqlite',
-        onError: (e, s) {
-          capturedError = e;
-          capturedStack = s;
-        },
-      )));
+      await tester.pumpWidget(
+        wrap(
+          _TestWidget(
+            dbPath: '/invalid/path/db.sqlite',
+            onError: (e, s) {
+              capturedError = e;
+              capturedStack = s;
+            },
+          ),
+        ),
+      );
 
       await tester.pumpAndSettle();
 
@@ -81,7 +87,9 @@ void main() {
     });
 
     testWidgets('use() clears initError', (tester) async {
-      await tester.pumpWidget(wrap(_TestWidget(dbPath: '/invalid/path/db.sqlite')));
+      await tester.pumpWidget(
+        wrap(_TestWidget(dbPath: '/invalid/path/db.sqlite')),
+      );
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Error:'), findsOneWidget);
@@ -101,7 +109,9 @@ void main() {
     });
 
     testWidgets('dbReady stays false after error', (tester) async {
-      await tester.pumpWidget(wrap(_TestWidget(dbPath: '/invalid/path/db.sqlite')));
+      await tester.pumpWidget(
+        wrap(_TestWidget(dbPath: '/invalid/path/db.sqlite')),
+      );
       await tester.pumpAndSettle();
 
       final state = tester.state<_TestWidgetState>(find.byType(_TestWidget));

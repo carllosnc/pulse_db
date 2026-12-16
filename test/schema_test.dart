@@ -81,19 +81,16 @@ void main() {
         expect(text('name').required().definition, 'name TEXT NOT NULL');
       });
 
-    test('text with default', () {
-      expect(
-        text('status').defaultTo("'active'").definition,
-        "status TEXT DEFAULT 'active'",
-      );
-    });
+      test('text with default', () {
+        expect(
+          text('status').defaultTo("'active'").definition,
+          "status TEXT DEFAULT 'active'",
+        );
+      });
 
-    test('text with empty string default', () {
-      expect(
-        text('note').defaultTo("''").definition,
-        "note TEXT DEFAULT ''",
-      );
-    });
+      test('text with empty string default', () {
+        expect(text('note').defaultTo("''").definition, "note TEXT DEFAULT ''");
+      });
 
       test('full column: integer primary key autoincrement', () {
         final col = integer('id').primaryKey().autoIncrement();
@@ -122,17 +119,12 @@ void main() {
     });
 
     test('pkName returns primary key column', () {
-      final t = TableDef('users', [
-        integer('id').primaryKey(),
-        text('name'),
-      ]);
+      final t = TableDef('users', [integer('id').primaryKey(), text('name')]);
       expect(t.pkName, 'id');
     });
 
     test('pkName defaults to "id" when no primary key', () {
-      final t = TableDef('items', [
-        text('name'),
-      ]);
+      final t = TableDef('items', [text('name')]);
       expect(t.pkName, 'id');
     });
 
@@ -160,18 +152,12 @@ void main() {
     });
 
     test('real column type', () {
-      final t = TableDef('products', [
-        text('name'),
-        real('price'),
-      ]);
+      final t = TableDef('products', [text('name'), real('price')]);
       expect(t.createSql, contains('price REAL'));
     });
 
     test('blob column type', () {
-      final t = TableDef('files', [
-        text('name'),
-        blob('data'),
-      ]);
+      final t = TableDef('files', [text('name'), blob('data')]);
       expect(t.createSql, contains('data BLOB'));
     });
   });

@@ -29,11 +29,12 @@ final _itemsTable = TableDef('items', [
 ]);
 
 class _ItemRepository extends Repository<_Item> {
-  _ItemRepository(super.db) : super(
-    table: _itemsTable,
-    fromRow: _Item.fromMap,
-    toRow: (i) => i.toMap(),
-  );
+  _ItemRepository(super.db)
+    : super(
+        table: _itemsTable,
+        fromRow: _Item.fromMap,
+        toRow: (i) => i.toMap(),
+      );
 }
 
 void main() {
@@ -42,7 +43,8 @@ void main() {
   late String dbPath;
 
   setUp(() {
-    dbPath = '${Directory.systemTemp.path}/repo_test_${DateTime.now().millisecondsSinceEpoch}.db';
+    dbPath =
+        '${Directory.systemTemp.path}/repo_test_${DateTime.now().millisecondsSinceEpoch}.db';
     db = PulseDb();
     db.open(path: dbPath);
     db.execute(_itemsTable.createSql);
@@ -93,12 +95,20 @@ void main() {
 
     test('update returns affected rows', () {
       final id = repo.insert(const _Item(name: 'Alice'));
-      final affected = repo.update({'name': 'Bob'}, where: 'id = ?', whereArgs: [id]);
+      final affected = repo.update(
+        {'name': 'Bob'},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
       expect(affected, 1);
     });
 
     test('update with non-existent id affects 0 rows', () {
-      final affected = repo.update({'name': 'X'}, where: 'id = ?', whereArgs: [999]);
+      final affected = repo.update(
+        {'name': 'X'},
+        where: 'id = ?',
+        whereArgs: [999],
+      );
       expect(affected, 0);
     });
   });

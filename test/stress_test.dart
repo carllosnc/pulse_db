@@ -10,10 +10,13 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/stress_10k_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/stress_10k_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath);
-      db.execute('CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT, value INTEGER)');
+      db.execute(
+        'CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT, value INTEGER)',
+      );
     });
 
     tearDown(() {
@@ -23,17 +26,24 @@ void main() {
     });
 
     test('bulk insert 10k rows', () {
-      final names = List.generate(10000, (i) => {'name': 'Item $i', 'value': i});
+      final names = List.generate(
+        10000,
+        (i) => {'name': 'Item $i', 'value': i},
+      );
       final stopwatch = Stopwatch()..start();
       db.insertAll('items', names);
       stopwatch.stop();
 
-      final count = db.query('SELECT COUNT(*) as cnt FROM items').first['cnt'] as int;
+      final count =
+          db.query('SELECT COUNT(*) as cnt FROM items').first['cnt'] as int;
       expect(count, 10000);
     });
 
     test('watch emission time under threshold for 10k rows', () async {
-      db.insertAll('items', List.generate(10000, (i) => {'name': 'Item $i', 'value': i}));
+      db.insertAll(
+        'items',
+        List.generate(10000, (i) => {'name': 'Item $i', 'value': i}),
+      );
 
       final stopwatch = Stopwatch()..start();
       final emitted = <List<Map<String, dynamic>>>[];
@@ -52,10 +62,13 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/stress_subs_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/stress_subs_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath);
-      db.execute('CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT)');
+      db.execute(
+        'CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT)',
+      );
     });
 
     tearDown(() {
@@ -67,7 +80,10 @@ void main() {
     test('50 listeners all receive updates', () async {
       const subscriberCount = 50;
       const writeCount = 5;
-      final allEmitted = List.generate(subscriberCount, (_) => <List<Map<String, dynamic>>>[]);
+      final allEmitted = List.generate(
+        subscriberCount,
+        (_) => <List<Map<String, dynamic>>>[],
+      );
       final subs = <StreamSubscription>[];
 
       for (var i = 0; i < subscriberCount; i++) {
@@ -88,10 +104,18 @@ void main() {
       }
 
       for (var i = 0; i < subscriberCount; i++) {
-        expect(allEmitted[i].length, writeCount + 1,
-            reason: 'Subscriber $i received ${allEmitted[i].length} emissions, expected ${writeCount + 1}');
-        expect(allEmitted[i].last.length, writeCount,
-            reason: 'Subscriber $i final emission has ${allEmitted[i].last.length} rows, expected $writeCount');
+        expect(
+          allEmitted[i].length,
+          writeCount + 1,
+          reason:
+              'Subscriber $i received ${allEmitted[i].length} emissions, expected ${writeCount + 1}',
+        );
+        expect(
+          allEmitted[i].last.length,
+          writeCount,
+          reason:
+              'Subscriber $i final emission has ${allEmitted[i].last.length} rows, expected $writeCount',
+        );
       }
     });
   });
@@ -101,10 +125,13 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/stress_rapid_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/stress_rapid_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath);
-      db.execute('CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT)');
+      db.execute(
+        'CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT)',
+      );
     });
 
     tearDown(() {
@@ -127,7 +154,8 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 500));
       await sub.cancel();
 
-      final total = db.query('SELECT COUNT(*) as cnt FROM items').first['cnt'] as int;
+      final total =
+          db.query('SELECT COUNT(*) as cnt FROM items').first['cnt'] as int;
       expect(total, count);
     });
   });
@@ -137,10 +165,13 @@ void main() {
     late String dbPath;
 
     setUp(() {
-      dbPath = '${Directory.systemTemp.path}/stress_txn_${DateTime.now().millisecondsSinceEpoch}.db';
+      dbPath =
+          '${Directory.systemTemp.path}/stress_txn_${DateTime.now().millisecondsSinceEpoch}.db';
       db = PulseDb();
       db.open(path: dbPath);
-      db.execute('CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT, value INTEGER)');
+      db.execute(
+        'CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, name TEXT, value INTEGER)',
+      );
     });
 
     tearDown(() {
@@ -155,7 +186,8 @@ void main() {
           db.insert('items', {'name': 'Chain $i', 'value': i});
         });
       }
-      final count = db.query('SELECT COUNT(*) as cnt FROM items').first['cnt'] as int;
+      final count =
+          db.query('SELECT COUNT(*) as cnt FROM items').first['cnt'] as int;
       expect(count, 10);
     });
 
@@ -170,7 +202,8 @@ void main() {
         throwsA(isA<Exception>()),
       );
 
-      final count = db.query('SELECT COUNT(*) as cnt FROM items').first['cnt'] as int;
+      final count =
+          db.query('SELECT COUNT(*) as cnt FROM items').first['cnt'] as int;
       expect(count, 0);
     });
 
@@ -181,7 +214,8 @@ void main() {
         }
       });
 
-      final count = db.query('SELECT COUNT(*) as cnt FROM items').first['cnt'] as int;
+      final count =
+          db.query('SELECT COUNT(*) as cnt FROM items').first['cnt'] as int;
       expect(count, 5000);
     });
 
